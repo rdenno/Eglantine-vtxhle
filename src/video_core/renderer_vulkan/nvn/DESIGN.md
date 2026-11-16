@@ -1951,10 +1951,9 @@ graphics pipeline create info), `nvn_pipeline_disk.*` (file format), `nvn_pipeli
     flight (`WaitPending`). A draw whose programs store to memory (`StoresGlobalMemory`: the SPH
     DoesGlobalStore bit, word 0 bit 16, of any present stage, known before translation) always
     waits: skipping it loses state, not a frame of geometry. Otherwise a draw with a depth target
-    may skip, and a depth-less draw only when it has more than 6 elements; a depth-less draw of
-    <= 6 vertices/indices (a fullscreen pass) and a depth-less indirect or mesh draw (counted 0)
-    wait, as they often build a texture the game never draws again (OoT's first gameplay frame
-    renders 3- and 6-index depth-less passes into the slices of its sky tables).
+    may skip; a depth-less draw always waits, as the emulated path does for Switch 2 titles since
+    Eglantine PR 785 (games draw font atlas glyphs once, without depth: Star Fox and Mario Kart
+    World lost letters).
   - A miss claims the key in `pending_*` under the same lock as the search (so a finished worker
     or a second lookup cannot slip in between), deep-copies the program bytes and asks the oracle for
     a frozen copy (`TextureOracle::Freeze(stage_mask)`), queues the compile on the `NvnPipelineAsync`

@@ -429,8 +429,7 @@ TEST_CASE("HashProgramStage depends on code and the hashed control bytes only", 
 }
 
 TEST_CASE("MaySkipUnbuiltDraw follows the emulated path's async skip rule", "[nvn]") {
-    // vk_pipeline_cache.cpp BuiltPipeline / CanSkipDraw: stores wait, depth may skip, else only
-    // more than 6 elements may skip (indirect and mesh draws pass 0).
+    // vk_pipeline_cache.cpp BuiltPipeline: stores wait, depth may skip, depth-less never skips.
     using Vulkan::Nvn::MaySkipUnbuiltDraw;
     static_assert(!MaySkipUnbuiltDraw(true, true, 1000));
     static_assert(!MaySkipUnbuiltDraw(true, false, 1000));
@@ -439,7 +438,8 @@ TEST_CASE("MaySkipUnbuiltDraw follows the emulated path's async skip rule", "[nv
     static_assert(!MaySkipUnbuiltDraw(false, false, 0));
     static_assert(!MaySkipUnbuiltDraw(false, false, 1));
     static_assert(!MaySkipUnbuiltDraw(false, false, 6));
-    static_assert(MaySkipUnbuiltDraw(false, false, 7));
+    static_assert(!MaySkipUnbuiltDraw(false, false, 7));
+    static_assert(!MaySkipUnbuiltDraw(false, false, 1000));
     SUCCEED();
 }
 

@@ -251,18 +251,16 @@ struct GraphicsRequest {
 [[nodiscard]] bool StoresGlobalMemory(const GraphicsRequest& request) noexcept;
 
 /// With asynchronous shaders, whether a draw whose pipeline is still compiling may be skipped
-/// instead of waiting for the pipeline. The emulated path's rule (vk_pipeline_cache.cpp
-/// BuiltPipeline and CanSkipDraw): a draw that stores to memory waits (skipping it loses state,
-/// not a frame of geometry); else a draw with a depth target may be skipped (games do not render
-/// one-time results with depth); else only a draw of more than 6 elements may be. A fullscreen
-/// pass of 3 to 6 vertices, or an indirect or mesh draw (`element_count` 0), may build a texture
-/// the game never draws again.
+/// instead of waiting for the pipeline. Follows the emulated path's rule for Switch 2 titles
+/// (vk_pipeline_cache.cpp BuiltPipeline, Eglantine PR 785): stores wait, depth-less draws wait
+/// (they may draw something the game keeps and never draws again, such as font atlas glyphs:
+/// Star Fox and Mario Kart World lost letters), and depth-tested draws may skip.
 [[nodiscard]] constexpr bool MaySkipUnbuiltDraw(bool stores_memory, bool depth_target,
-                                                u32 element_count) noexcept {
+                                                [[maybe_unused]] u32 element_count) noexcept {
     if (stores_memory) {
         return false;
     }
-    return depth_target || element_count > 6;
+    return depth_target;
 }
 
 /// A texture-type fact a translation depended on (see "Identity" above).
